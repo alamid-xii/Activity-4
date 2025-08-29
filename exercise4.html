@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise 4</title>
+</head>
+<body>
+    <div id="maindiv">
+
+        <h1 id="profile">Press Ctrl + Alt + N to open the form</h1>
+        <p>Name: <span id="name"></span></p>
+        <p>Age: <span id="age"></span></p>
+        <p>Gender: <span id="gender"></span></p>
+    </div>
+
+    <div class="modal" id="modal">
+        <h2>Profile Information</h2>
+        <input type="text" id="i-name" placeholder="Name..."><br><br>
+        <input type="number" id="i-age" placeholder="Age..."><br><br>
+        <select id="i-gender">
+            <option value="" disabled selected>Select gender...</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+        </select><br>
+        <input type="text" id="i-other-gender" placeholder="Please specify..."><br><br>
+    </div>
+
+
+    <style>
+        body {
+            font-family:Arial, Helvetica, sans-serif;
+        }
+        #maindiv {
+            width: 60%;
+            padding:0% 5%;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            border: 2px solid #333;
+            border-radius: 16px;
+            padding: 24px;
+            z-index: 1000;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+        #i-name, #i-age, #i-gender{
+            width: 100%;
+            margin-bottom: 3px;
+            padding: 8px;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .modal h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size:large;
+            text-align: center
+        }
+        #i-other-gender{
+            display: none;
+            margin-top: 3px;
+            width: 100%;
+            height: 30px;
+            border: 1px solid black;
+            border-radius: 8px;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        @keyframes shake {
+            0%   { transform: translate(-50%, -50%) translateX(0); }
+            20%  { transform: translate(-50%, -50%) translateX(-8px); }
+            55%  { transform: translate(-50%, -50%) translateX(8px); }
+            80%  { transform: translate(-50%, -50%) translateX(-8px); }
+            100% { transform: translate(-50%, -50%) translateX(0); }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'n') {
+                e.preventDefault();
+                document.getElementById('modal').style.display = 'block';
+            }
+        });
+
+        document.getElementById('i-gender').addEventListener('change', function() {
+        const otherInput = document.getElementById('i-other-gender');
+        if (this.value === 'other') {
+            otherInput.style.display = 'block';
+        } else {
+            otherInput.style.display = 'none';
+        }
+        });
+
+        // enter fn
+        document.getElementById('modal').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+
+                const name = document.getElementById('i-name').value.trim();
+                const age = document.getElementById('i-age').value.trim();
+                const genderSelect = document.getElementById('i-gender');
+                let gender = genderSelect.value;
+                const otherGenderInput = document.getElementById('i-other-gender');
+                if (gender === 'other') {
+                    gender = otherGenderInput.value.trim();
+                }
+
+                if (!name || !age || !gender) {
+                    const modal = document.getElementById('modal');
+                    modal.style.animation = 'shake 0.3s';
+                    modal.addEventListener('animationend', function() {
+                        modal.style.animation = '';
+                    }, { once: true });
+                    return; 
+                }
+
+                let data = { name: name, age: age, gender: gender };
+                localStorage.setItem("data", JSON.stringify(data));
+
+                document.getElementById('name').textContent = data.name;
+                document.getElementById('age').textContent = data.age;
+                document.getElementById('gender').textContent = data.gender;
+
+                document.getElementById('modal').style.display = 'none';
+            }
+        });
+
+        // escape fn clear
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('modal');
+                if (modal.style.display === 'block') {
+                    document.getElementById('i-name').value = '';
+                    document.getElementById('i-age').value = '';
+                    document.getElementById('i-gender').value = '';
+                    document.getElementById('i-other-gender').value = '';
+                    document.getElementById('i-other-gender').style.display = 'none';
+                }
+            }
+        });
+
+        // Load data from localStorage on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            let data = JSON.parse(localStorage.getItem("data"));
+            if (data) {
+                document.getElementById('name').textContent = data.name;
+                document.getElementById('age').textContent = data.age;
+                document.getElementById('gender').textContent = data.gender;
+            }
+        });
+        </script>
+</body>
+</html>
